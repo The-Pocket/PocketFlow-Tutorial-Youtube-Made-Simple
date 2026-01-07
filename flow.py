@@ -248,53 +248,56 @@ questions:
 class GenerateHTML(Node):
     """Generate HTML output from processed content"""
     def prep(self, shared):
-        """Get video info and topics from shared"""
+        """Get video info, topics, and URL from shared"""
         video_info = shared.get("video_info", {})
         topics = shared.get("topics", [])
-        
+        video_url = shared.get("url", "")
+
         return {
             "video_info": video_info,
-            "topics": topics
+            "topics": topics,
+            "video_url": video_url
         }
     
     def exec(self, data):
         """Generate HTML using html_generator"""
         video_info = data["video_info"]
         topics = data["topics"]
-        
+
         title = video_info.get("title", "YouTube Video Summary")
         thumbnail_url = video_info.get("thumbnail_url", "")
-        
+        video_url = data.get("video_url", "")
+
         # Prepare sections for HTML
         sections = []
         for topic in topics:
             # Skip topics without questions
             if not topic.get("questions"):
                 continue
-                
+
             # Use rephrased_title if available, otherwise use original title
             section_title = topic.get("rephrased_title", topic.get("title", ""))
-            
+
             # Prepare bullets for this section
             bullets = []
             for question in topic.get("questions", []):
                 # Use rephrased question if available, otherwise use original
                 q = question.get("rephrased", question.get("original", ""))
                 a = question.get("answer", "")
-                
+
                 # Only add bullets if both question and answer have content
                 if q.strip() and a.strip():
                     bullets.append((q, a))
-            
+
             # Only include section if it has bullets
             if bullets:
                 sections.append({
                     "title": section_title,
                     "bullets": bullets
                 })
-        
-        # Generate HTML
-        html_content = html_generator(title, thumbnail_url, sections)
+
+        # Generate HTML with video URL
+        html_content = html_generator(title, thumbnail_url, sections, video_url)
         return html_content
     
     def post(self, shared, prep_res, exec_res):

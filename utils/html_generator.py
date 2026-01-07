@@ -1,4 +1,4 @@
-def html_generator(title, image_url, sections):
+def html_generator(title, image_url, sections, video_url=None):
     """
     Generates an HTML string with a handwriting style using Tailwind CSS.
 
@@ -13,6 +13,7 @@ def html_generator(title, image_url, sections):
                 ...
             ]
         }
+    :param video_url: Optional URL of the original YouTube video.
     :return: A string of HTML content.
     """
     # Start building the HTML
@@ -83,6 +84,20 @@ def html_generator(title, image_url, sections):
       alt=\"Placeholder image\"
       class=\"rounded-xl mb-6\"
     />"""
+
+    # Add video URL link if provided
+    if video_url:
+        html_template += f"""
+    <!-- Video Link -->
+    <div class=\"mb-6 text-center\">
+      <a href=\"{video_url}\"
+         target=\"_blank\"
+         class=\"inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105\">
+        ▶ Watch Original Video on YouTube
+      </a>
+    </div>"""
+
+    html_template += ""
 
     # For each section, add a sub-title (Title 2, etc.) and bullet points.
     for section in sections:
